@@ -204,7 +204,15 @@ img { max-inline-size: 100%; }
 .product-meta .section-label { font-size: var(--caption); letter-spacing: .09em; color: var(--muted); }
 .product-copy p { max-inline-size: 54ch; overflow-wrap: anywhere; color: var(--muted); }
 .product-copy p + p { margin-block-start: var(--s-4); }
-.product-copy p + .facts { margin-block-start: var(--product-facts-gap); }
+.product-options {
+  max-inline-size: 54ch;
+  margin: var(--s-2) 0 0;
+  padding-inline-start: var(--s-4);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.product-options li + li { margin-block-start: var(--s-1); }
+.product-specifications { margin-block-start: var(--product-facts-gap); }
 .product-copy .button { inline-size: min(100%, var(--product-control-width)); padding-inline: var(--s-5); }
 .facts { border-block-start: 1px solid var(--line); margin-block-end: var(--s-5); }
 .facts div {
@@ -300,6 +308,23 @@ textarea { resize: vertical; }
   .product-luna .gallery { grid-column: 5 / -1; }
   .product-luna :is(.product-title, .product-copy) { grid-column: 1 / 5; }
 }
+@media (700px <= width < 1200px) {
+  .product-grid { grid-template-rows: auto auto 1fr; }
+  .product .gallery { grid-row: 1 / 3; }
+  .product-copy { display: contents; }
+  .product-description, .product-specifications {
+    min-inline-size: 0;
+    inline-size: min(100%, var(--product-copy-limit));
+  }
+  .product-description { grid-column: 8 / -1; grid-row: 2 / 4; }
+  .product-specifications { grid-column: 1 / 8; grid-row: 3; margin-block-start: 0; }
+  .product-luna .product-description { grid-column: 1 / 6; justify-self: end; }
+  .product-luna .product-specifications { grid-column: 6 / -1; }
+}
+@media (700px <= width < 1024px) {
+  .product-description, .product-luna .product-specifications { grid-column: 5 / -1; }
+  .product-specifications, .product-luna .product-description { grid-column: 1 / 5; }
+}
 @media (width < 900px) {
   .header .desktop-nav, .header-contact { display: none; }
   .site-menu { display: block; grid-area: 1 / -2 / 2 / -1; justify-self: end; }
@@ -347,6 +372,12 @@ textarea { resize: vertical; }
     border-block-start: 1px solid var(--line);
     padding-block-end: max(var(--s-6), env(safe-area-inset-bottom));
   }
+}
+@media (480px <= width < 700px) {
+  .about-copy { display: contents; }
+  .about-copy h2 { grid-column: 1 / 3; grid-row: 1; }
+  .about-description { grid-column: 1 / -1; grid-row: 2; min-inline-size: 0; }
+  .about-description p:first-child { margin-block-start: 0; }
 }
 @media (max-width: 479px) {
   .about-copy { grid-column: 1 / -1; }
