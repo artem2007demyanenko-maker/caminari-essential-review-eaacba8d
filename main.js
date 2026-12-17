@@ -1,73 +1,17 @@
-const composition = document.documentElement;
-const desktopPointer = matchMedia('(any-pointer: fine)');
-
-function fitZoomedOutComposition() {
-  // Desktop engines can expose a larger layout viewport when the page is zoomed out.
-  // Both axes must exceed the browser window. Resize and pinch zoom keep the fluid layout.
-  const windowWidth = window.outerWidth;
-  const isDesktop = desktopPointer.matches || navigator.maxTouchPoints === 0;
-  const isZoomedOut = isDesktop && windowWidth >= 1024 && window.outerHeight > 0
-    && window.innerWidth > windowWidth * 1.03 && window.innerHeight > window.outerHeight
-    && (window.visualViewport?.scale ?? 1) === 1;
-  if (isZoomedOut) {
-    composition.style.setProperty('--zoom-out-inline-size', `${windowWidth}px`);
-  } else {
-    composition.style.removeProperty('--zoom-out-inline-size');
-  }
-}
-fitZoomedOutComposition();
-window.addEventListener('resize', fitZoomedOutComposition, { passive: true });
-
 const heroPicture = document.querySelector('.hero-media img');
-const heroLinks = document.querySelector('.hero-models');
-const modelLinks = [...heroLinks.querySelectorAll('.hero-model')];
 
-// Positions below the hearths in the three original, art-directed crops.
-const photoAnchors = {
-  desktop: { lanterna: [.377, .884], luna: [.650, .884] },
-  tablet: { lanterna: [.313, .886], luna: [.727, .886] },
-  mobile: { lanterna: [.244, .880], luna: [.772, .880] },
-};
-
-function alignHeroLinks() {
-  const { naturalWidth, naturalHeight } = heroPicture;
-  if (!naturalWidth || !naturalHeight) return;
-  const frame = heroPicture.getBoundingClientRect();
-  const overlay = heroLinks.getBoundingClientRect();
-  if (!frame.width || !frame.height) return;
-
-  const crop = heroPicture.currentSrc.match(/-(tablet|mobile)-/)?.[1] ?? 'desktop';
-  const style = getComputedStyle(heroPicture);
-  const coverScale = Math.max(frame.width / naturalWidth, frame.height / naturalHeight);
-  const paintedWidth = style.objectFit === 'cover' ? naturalWidth * coverScale : frame.width;
-  const paintedHeight = style.objectFit === 'cover' ? naturalHeight * coverScale : frame.height;
-  const [positionX, positionY] = style.objectPosition.split(' ').map(value => parseFloat(value) / 100);
-  const offsetX = frame.left - overlay.left + (frame.width - paintedWidth) * positionX;
-  const offsetY = frame.top - overlay.top + (frame.height - paintedHeight) * positionY;
-
-  for (const link of modelLinks) {
-    const [x, y] = photoAnchors[crop][link.hash.slice(1)];
-    const { width, height } = link.getBoundingClientRect();
-    const halfWidth = width / 2;
-    const halfHeight = height / 2;
-    const maxY = frame.bottom - overlay.top - halfHeight - 8;
-    const linkX = Math.max(halfWidth + 8, Math.min(overlay.width - halfWidth - 8, offsetX + x * paintedWidth));
-    const linkY = Math.max(frame.top - overlay.top + halfHeight, Math.min(maxY, offsetY + y * paintedHeight));
-    link.style.setProperty('--hero-anchor-x', `${linkX}px`);
-    link.style.setProperty('--hero-anchor-y', `${linkY}px`);
-  }
-  heroLinks.dataset.photoAnchors = crop;
+// A supported codec can still fail after source selection. Remove only the
+// failed source on this page so picture can reselect for the current crop.
+// The last candidate is the original JPEG. CSS paints a separate safety layer.
+function retryHero() {
+  const failed = heroPicture.currentSrc;
+  if (!failed) return;
+  const source = [...heroPicture.parentElement.querySelectorAll('source[type]')].find(node =>
+    node.srcset.split(',').some(entry => new URL(entry.trim().split(/\s+/)[0], document.baseURI).href === failed));
+  if (source) source.remove();
 }
-
-let heroFrame = 0;
-function scheduleHeroAlignment() {
-  cancelAnimationFrame(heroFrame);
-  heroFrame = requestAnimationFrame(alignHeroLinks);
-}
-new ResizeObserver(scheduleHeroAlignment).observe(heroPicture);
-heroPicture.addEventListener('load', scheduleHeroAlignment);
-document.fonts.ready.then(scheduleHeroAlignment);
-scheduleHeroAlignment();
+heroPicture.addEventListener('error', retryHero);
+if (heroPicture.complete && !heroPicture.naturalWidth) retryHero();
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 if (!reducedMotion.matches && 'IntersectionObserver' in window) {
