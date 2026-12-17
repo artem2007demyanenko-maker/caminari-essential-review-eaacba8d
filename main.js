@@ -149,7 +149,7 @@ function announce(message, directContacts = false) {
 
 async function prepare(state, readyMessage = '') {
   state.fields.disabled = true;
-  if (!dialog.dataset.consentVersion) {
+  if (!dialog.dataset.consentVersion || !dialog.dataset.privacySha256) {
     announce(unavailable, true);
     return;
   }
@@ -160,7 +160,8 @@ async function prepare(state, readyMessage = '') {
     });
     const data = await response.json();
     if (current !== state) return;
-    if (!response.ok || !data.token || data.consentVersion !== dialog.dataset.consentVersion) {
+    if (!response.ok || !data.token || data.consentVersion !== dialog.dataset.consentVersion ||
+        data.privacySha256 !== dialog.dataset.privacySha256) {
       announce(errors[data.error] ?? unavailable, true);
       return;
     }
@@ -206,7 +207,8 @@ for (const form of forms) {
     const state = current;
     if (state?.form !== form || !state.token || state.sending) return;
     const fields = Object.fromEntries(new FormData(form));
-    fields.consent = fields.consent === 'on';
+    if (fields.consent !== 'on' || !form.reportValidity()) return;
+    fields.consent = true;
     const body = JSON.stringify({ ...fields, kind: form.dataset.contactForm, model: selectedModel, token: state.token });
     state.sending = true;
     state.fields.disabled = close.disabled = true;

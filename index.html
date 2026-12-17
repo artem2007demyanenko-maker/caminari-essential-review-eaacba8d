@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
   <meta name="description" content="Дизайнерские камины CAMINARI. LUNA с кольцевым корпусом и LANTERNA с куполом. Интерьерные визуализации, характеристики и каталог.">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#1c1916">
@@ -18,8 +19,8 @@
   <link rel="preload" as="image" type="image/avif" media="(max-width: 480px) and (min-height: 720px), (max-width: 360px) and (min-height: 580px)" imagesrcset="assets/collection-mobile-480.avif 480w, assets/collection-mobile-786.avif 786w" imagesizes="100vw" fetchpriority="high">
   <link rel="preload" as="image" type="image/avif" media="(min-width: 700px) and (max-width: 1024px) and (max-aspect-ratio: 9/10)" imagesrcset="assets/collection-tablet-768.avif 768w, assets/collection-tablet-1008.avif 1008w" imagesizes="100vw" fetchpriority="high">
   <link rel="stylesheet" href="design-tokens.css?v=e89750738b8c">
-  <link rel="stylesheet" href="style.css?v=409ff8f8bb70">
-  <script type="module" src="main.js?v=23ba19aed54a"></script>
+  <link rel="stylesheet" href="style.css?v=7b84023b8a22">
+  <script type="module" src="main.js?v=908965afba87"></script>
   <title>CAMINARI Essential — камины LUNA и LANTERNA</title>
 </head>
 <body id="top">
@@ -265,8 +266,13 @@
     <div class="wrap footer-inner">
       <a href="#top" class="brand" aria-label="CAMINARI, в начало"><img class="caminari-mark" src="assets/mark.svg" alt="" width="166" height="166" fetchpriority="low"><span>CAMINARI</span></a>
       <nav aria-label="Навигация в подвале"><a href="#brand">О бренде</a><a href="#luna">LUNA</a><a href="#lanterna">LANTERNA</a></nav>
-
       <p class="footer-tagline">Дизайнерские камины</p>
+    </div>
+    <div class="wrap legal-links" role="navigation" aria-label="Правовая информация">
+      <a href="products.html">Изготовитель и продукция</a>
+      <a href="requests.html">Обращения</a>
+      <a href="cookies.html">Файлы cookie</a>
+      <!-- review-links -->
     </div>
   </footer>
   <dialog class="dialog" id="inquiry" aria-labelledby="inquiry-title">
@@ -276,6 +282,7 @@
     </div>
     <p class="dialog-note" data-contact-status role="status"></p>
     <p class="dialog-note" data-contact-alternatives hidden>Напишите нам <a href="mailto:info@caminari.ru">по электронной почте</a> или <a href="https://t.me/caminari_fire" target="_blank" rel="noopener noreferrer">в Telegram</a>.</p>
+    <p class="form-law"><a href="requests.html" target="_blank" rel="noreferrer">Как направить обращение</a></p><!-- review-forms -->
 
     <form method="post" action="/api/essential/contact" data-contact-form="message" data-title="Написать" hidden>
       <fieldset class="contact-fields" disabled>
@@ -284,7 +291,7 @@
           <label>Электронная почта или телефон<input name="contact" required maxlength="254"></label>
           <label>Сообщение<textarea name="message" rows="3" required minlength="10" maxlength="1200"></textarea></label>
         </div>
-        <label class="consent"><input name="consent" type="checkbox" required><span>Согласие на обработку персональных данных</span></label>
+        <label class="consent"><input name="consent" type="checkbox" required><span>Даю согласие на обработку персональных данных для ответа на обращение.</span></label>
         <div hidden><input name="website" tabindex="-1" autocomplete="off"></div>
         <button type="submit" class="button button-primary">Отправить сообщение<svg class="icon icon-forward" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </fieldset>
@@ -295,7 +302,7 @@
           <label>Имя<input name="name" autocomplete="given-name" required minlength="2" maxlength="100"></label>
           <label>Номер телефона<input name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
         </div>
-        <label class="consent"><input name="consent" type="checkbox" required><span>Согласие на обработку персональных данных</span></label>
+        <label class="consent"><input name="consent" type="checkbox" required><span>Даю согласие на обработку персональных данных для обратного звонка.</span></label>
         <div hidden><input name="website" tabindex="-1" autocomplete="off"></div>
         <button type="submit" class="button button-primary">Запросить звонок<svg class="icon icon-forward" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </fieldset>

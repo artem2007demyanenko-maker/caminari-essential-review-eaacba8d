@@ -937,3 +937,38 @@ textarea { resize: vertical; }
   .facts div, .facts div:first-child { grid-template-columns: minmax(0, 1fr); gap: .2em; }
   .facts dd { text-align: start; }
 }
+
+/* Legal information follows the page rails and the existing typographic scale. */
+.legal-links, .legal-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-6);
+  align-items: center;
+  font-size: max(.875rem, var(--caption));
+}
+.legal-head { padding-block: var(--s-4); justify-content: space-between; gap: var(--s-2); }
+.legal-links { color: var(--muted); padding-block: var(--s-5); }
+.footer .legal-links { border-top: 1px solid var(--line); margin-block-start: var(--s-5); padding-block: var(--s-3) 0; }
+.legal-links a, .legal-head a { display: inline-flex; min-height: 44px; align-items: center; }
+:is(.legal-links, .legal-head) a:is(:hover, [aria-current]) { color: var(--signal); text-decoration: underline; text-underline-offset: .3em; }
+.form-law { margin-block: var(--s-3); font-size: max(.875rem, var(--caption)); color: var(--signal); }
+.form-law a, .legal-page main a { color: var(--signal); text-decoration: underline; text-underline-offset: .22em; }
+.legal-page main { max-width: 90rem; overflow-wrap: anywhere; padding-block-end: var(--s-6); }
+.legal-title { padding-block: clamp(40px, 6vw, 96px); }
+.legal-title p { color: var(--signal); font-size: .875rem; margin-block-end: var(--s-4); letter-spacing: .05em; }
+.legal-title h1 { font-size: clamp(2.125rem, 5vw, 5.25rem); max-inline-size: 24ch; line-height: 1.04; text-wrap: balance; }
+.legal-page section {
+  border-top: 1px solid var(--line);
+  padding-block: clamp(24px, 3vw, 48px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--s-4) var(--s-7);
+}
+.legal-page h2 { font-size: clamp(1.75rem, 2.45vw, 2.75rem); line-height: 1.08; text-wrap: balance; }
+.legal-page section p { max-inline-size: 70ch; font-size: clamp(1rem, 1.15vw, 1.25rem); }
+.legal-page section p + p { margin-block-start: var(--s-4); }
+.legal-page .legal-basis { color: var(--muted); }
+@media (max-width: 800px) {
+  .legal-page section { grid-template-columns: 1fr; }
+  .legal-links { flex-direction: column; align-items: flex-start; }
+}
