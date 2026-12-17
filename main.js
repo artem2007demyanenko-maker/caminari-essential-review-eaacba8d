@@ -34,6 +34,7 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
   const buttons = [...controls.querySelectorAll('[data-move]')];
   if (slides.length < 2) continue;
   let index = 0;
+  let measuredWidth = rail.clientWidth;
   let isNear = false;
   function loadPhoto(frame) {
     const template = slides[frame]?.querySelector('[data-gallery-picture]');
@@ -49,7 +50,9 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
   }
   function update() {
     const size = rail.clientWidth;
-    if (!size) return;
+    // A scroll event can see the new width with the previous scroll offset.
+    // Wait for ResizeObserver to realign the selected frame before reading it.
+    if (!size || size !== measuredWidth) return;
     const next = Math.min(slides.length - 1, Math.max(0, Math.round(rail.scrollLeft / size)));
     if (next !== index) {
       index = next;
@@ -77,7 +80,8 @@ for (const gallery of document.querySelectorAll('[data-gallery]')) {
     move(target);
   });
   new ResizeObserver(() => {
-    rail.scrollTo({ left: rail.clientWidth * index, behavior: 'instant' });
+    measuredWidth = rail.clientWidth;
+    rail.scrollTo({ left: measuredWidth * index, behavior: 'instant' });
     update();
   }).observe(rail);
   if ('IntersectionObserver' in window) {

@@ -137,11 +137,12 @@ img { max-inline-size: 100%; }
   --portrait: min(100svh - 28vw, 2100px - 125vw);
   --wide-cap: clamp(52.21354vw, var(--portrait), 79.56349vw);
   --crop-height: min(102.03562vw, var(--wide-cap) + max(0px, 640px - 100vw));
-  --plate: max(188px, min(var(--room) - var(--title-room), var(--crop-height)));
+  /* Cap the 1536 × 802 image at 240rem wide, in step with the type and rails. */
+  --plate: clamp(188px, var(--room) - var(--title-room), min(var(--crop-height), 125.3125rem));
   --width: calc(var(--plate) * 1536 / 802);
   /* The phone crop's centre is 15 source pixels to the right of centre. */
   --phone-offset: clamp(0px, var(--plate) - 94vw, var(--plate) * 15 / 802);
-  --shift: calc(clamp(0px, (100vw - var(--width)) / 2, var(--plate) * .38) - var(--phone-offset));
+  --shift: calc(clamp(0px, (min(100vw, 240rem) - var(--width)) / 2, var(--plate) * .38) - var(--phone-offset));
   --edge: max(0px, (100vw - var(--width)) / 2 - var(--shift));
   position: relative;
   isolation: isolate;
@@ -159,7 +160,7 @@ img { max-inline-size: 100%; }
   inline-size: min(100% - 2 * var(--inset), var(--plate) * 2.45, 188rem);
   align-self: start;
   --compact-pad: clamp(8px, 6svh - 12px, var(--s-5));
-  --tablet-pad: clamp(var(--compact-pad), 20vw - 100px, min(5vw, 8svh));
+  --tablet-pad: clamp(var(--compact-pad), 20vw - 100px, min(5vw, 8svh, 184px));
   padding-block: clamp(var(--tablet-pad), 30vw - 270px, min(7vw, 11svh, 184px)) 1rem;
   z-index: 1;
   pointer-events: none;
@@ -239,6 +240,12 @@ img { max-inline-size: 100%; }
 @media (height < 440px), (width < 370px) {
   .hero-model { gap: .15rem; padding: 0; }
   .hero-model strong { font-size: .73rem; letter-spacing: .06em; }
+}
+
+/* Keep text entirely above the image when the fade has too little space. */
+@media (width <= 480px) and (height < 320px), (width < 20rem), (480px < width < 30rem) {
+  .hero { --title-room: 0px; grid-template-areas: "title" "scene"; }
+  .hero-content { grid-area: title; padding-block-end: 8px; }
 }
 
 /* Resolve fluid type on the parent. Otherwise WebKit evaluates viewport units
@@ -482,7 +489,7 @@ textarea { resize: vertical; }
   .desktop-nav, .footer nav { grid-column: 3 / 7; }
   .header-contact, .footer-tagline { grid-column: 7 / -1; }
 }
-@media (width < 900px) {
+@media (width < 900px), (width < 56.25rem) {
   .header .desktop-nav, .header-contact { display: none; }
   .site-menu { display: block; grid-area: 1 / -2 / 2 / -1; justify-self: end; }
   .site-menu summary { display: flex; }
@@ -743,6 +750,15 @@ textarea { resize: vertical; }
   white-space: nowrap;
 }
 
+/* Resolve container units before setting font-size, just like the hero.
+   Otherwise WebKit applies page zoom a second time inside the cover. */
+@property --cover-size-px { syntax: "<number>"; inherits: false; initial-value: 16; }
+@supports (font-size: calc(1px / 1px * 1px)) {
+  .publication-cover-mark { --cover-size-px: calc(clamp(.375rem, 7.1cqi, 1.375rem) / 1px); }
+  .publication-cover-title { --cover-size-px: calc(clamp(.55rem, 12.2cqi, 2.25rem) / 1px); }
+  .publication-cover-mark, .publication-cover-title { font-size: calc(var(--cover-size-px) * 1px); }
+}
+
 .publication-label {
   display: grid;
   justify-items: start;
@@ -814,7 +830,7 @@ textarea { resize: vertical; }
   block-size: auto;
 }
 
-@media (width < 1180px) {
+@media (width < 1180px), (width < 73.75rem) {
   .contact-grid { row-gap: var(--s-5); }
   .contact h2 { grid-column: 1 / -1; max-inline-size: none; }
   .contact-ways { grid-column: 1 / -1; }
@@ -890,4 +906,34 @@ textarea { resize: vertical; }
   .publication-face {
     transition: background-color var(--hover-time) var(--ease), border-color var(--hover-time) var(--ease);
   }
+}
+
+/* Reflow at larger default font sizes before adjacent text can collide. */
+@media (700px <= width < 43.75rem) {
+  .footer nav { display: none; }
+  .footer-tagline { grid-column: 3 / -1; }
+  .header-row, .footer-inner { --columns: 4; --grid-gap: 16px; }
+  .footer-inner .brand { grid-column: 1 / 3; }
+  .contact-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contact-actions .contact-action { flex-direction: column; padding-inline: var(--s-1); }
+  .catalog .publication-label { display: flex; flex-direction: column; text-align: center; font-size: clamp(1rem, 4.3vw, 1.375rem); }
+}
+@media (width < 20rem), (384px <= width < 24rem) {
+  .document-pair { grid-template-columns: minmax(0, 1fr); }
+}
+@media (width < 20rem) {
+  .contact-ways { grid-template-columns: minmax(0, 1fr); }
+  .footer-inner { display: flex; flex-wrap: wrap; }
+  .brand { --brand-size: min(1.05rem, 7.8vw); }
+  .hero-model { gap: .15rem; padding: 0; }
+  .hero-model strong { font-size: min(.73rem, 4vw); letter-spacing: .06em; }
+  .hero-content { --title-size: min(1.625rem, 11vw); }
+  .hero-subtitle { overflow-wrap: anywhere; }
+  .about-copy h2, .contact h2 { font-size: min(var(--h2), 15vw); }
+}
+@media (width < 20rem), (700px <= width < 30rem) {
+  .product-meta { flex-wrap: wrap; }
+  .product-description { overflow-wrap: anywhere; }
+  .facts div, .facts div:first-child { grid-template-columns: minmax(0, 1fr); gap: .2em; }
+  .facts dd { text-align: start; }
 }
